@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokyo by Graph: finding the shortest rail route</title>
+  <meta name="description" content="Pick two stations in central Tokyo and watch Dijkstra's algorithm find the shortest rail route, then compare it with the route that needs the fewest transfers.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#route">Skip to the route finder</a>
+  <div class="photo" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#top">Tokyo by Graph</a>
+    <nav aria-label="Main">
+      <a href="#route">Route finder</a>
+      <a href="#findings">Findings</a>
+      <a href="#model">How it works</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <h1>The shortest way across Tokyo isn’t always the best way</h1>
+    <p>We turned 20 stations and 6 rail lines into a graph. Pick two stations and Dijkstra’s algorithm will find the shortest route between them.</p>
+
+    <form class="sign" id="finder">
+      <div class="sign-names">
+        <label>From <select name="from"></select><span class="jp" data-jp="from" lang="ja"></span></label>
+        <button type="button" class="swap" id="swap" aria-label="Swap the two stations">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+        </button>
+        <label>To <select name="to"></select><span class="jp" data-jp="to" lang="ja"></span></label>
+      </div>
+      <div class="sign-band" id="band"></div>
+      <div class="sign-foot">
+        <output id="quick"></output>
+        <button class="go">Show the route</button>
+      </div>
+    </form>
+  </section>
+
+  <main>
+    <div class="paving" aria-hidden="true"></div>
+
+    <section class="route" id="route">
+      <div class="wrap">
+        <h2 id="route-title" tabindex="-1"></h2>
+        <p class="lede">Choose a start and an end on the map, or use the lists.</p>
+
+        <div class="controls">
+          <label>From <select name="from"></select></label>
+          <label>To <select name="to"></select></label>
+          <label>Close a station <select id="closed"></select></label>
+        </div>
+        <p class="notice" id="notice" role="status"></p>
+
+        <div class="board">
+          <figure class="map">
+            <div class="map-scroll" tabindex="0" role="group" aria-label="Rail map, scrolls sideways on small screens"><svg id="map" viewBox="0 0 1010 810" role="group" aria-label="Map of the 20 stations and 6 lines"></svg></div>
+            <div class="stepper">
+              <h3>Watch Dijkstra work</h3>
+              <div class="stepper-row">
+                <button type="button" id="play">Play</button>
+                <input type="range" id="step" min="0" value="0" aria-label="Algorithm step">
+              </div>
+              <p id="step-text" aria-live="polite"></p>
+            </div>
+            <figcaption id="legend"></figcaption>
+          </figure>
+
+          <div class="results">
+            <article id="shortest"></article>
+            <article id="simplest"></article>
+            <p class="verdict" id="verdict"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="findings" id="findings">
+      <div class="wrap">
+        <h2>Saving 100 metres can cost ¥155</h2>
+        <p class="lede">In our model the shortest route costs more than the simplest one on 95 of the 190 possible trips, mostly because changing between JR and Tokyo Metro means paying a second base fare. These five are from our report. Select one to see it on the map.</p>
+        <div class="table-scroll" tabindex="0" role="group" aria-label="Comparison table">
+          <table>
+            <thead><tr><th scope="col">Trip</th><th scope="col">Distance saved</th><th scope="col">Extra transfers</th><th scope="col">Extra time</th><th scope="col">Extra fare</th></tr></thead>
+            <tbody id="trips"></tbody>
+          </table>
+        </div>
+
+        <div class="two">
+          <div>
+            <h3>No station can break the network</h3>
+            <p>We removed every station and every track section, one at a time. The rest stayed connected each time, so the graph has no cut vertices and no bridges. Close a station in the route finder and you’ll always get another way round.</p>
+          </div>
+          <div>
+            <h3>Ginza is the main hub</h3>
+            <p>Ginza links directly to six other stations, more than anywhere else in the model. Kanda, Okachimachi and Shinjuku each link to five.</p>
+            <div id="degrees" class="degrees"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="model" id="model">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <ol>
+          <li><h3>Stations become vertices</h3><p>20 interchange stations in central Tokyo. Stations a short walk apart, such as Yūrakuchō and Hibiya, count as one.</p></li>
+          <li><h3>Tracks become edges</h3><p>41 track sections, each weighted by its length in kilometres. Where lines run side by side we keep the shortest, which leaves 36.</p></li>
+          <li><h3>Dijkstra finds the path</h3><p>It settles the nearest unvisited station, updates that station’s neighbours, and repeats until it reaches the destination.</p></li>
+        </ol>
+        <div class="notes">
+          <h3>What the numbers assume</h3>
+          <p>Distances and adult IC fares come from the tables in our report. Times are estimates: 60 minutes for the full Yamanote loop, 14.5 minutes for Tokyo to Shinjuku on the Chūō Line, 2 minutes per stop on the subway, and 4 minutes per transfer. Please don’t use this site to plan a real trip.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-card">
+      <p><strong>Group 18, BIC10103 Discrete Structure</strong><br>Universiti Tun Hussein Onn Malaysia</p>
+      <p class="credit"><a href="https://wordpress.org/photos/photo/9416859598/">Photo of Tokyo Skytree</a> by Masaki Endo, CC0</p>
+    </div>
+  </footer>
+
+  <script src="js/network.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
